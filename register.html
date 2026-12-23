@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Virtuals - Create Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#07111f;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.container{width:100%;max-width:420px;background:#101e30;padding:30px;border-radius:16px}
+h1{text-align:center;color:#38e58b}
+p{text-align:center;color:#aab7c8}
+input{width:100%;padding:15px;margin:9px 0;border:1px solid #34465d;border-radius:8px;background:#07111f;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:15px;background:#38e58b;color:#07111f;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+a{color:#38e58b;text-decoration:none}
+.message{text-align:center;margin-top:15px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>SMART VIRTUALS</h1>
+<p>Create your account</p>
+
+<form id="registerForm">
+<input id="fullName" type="text" placeholder="Full name" required>
+<input id="email" type="email" placeholder="Email address" required>
+<input id="password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+<input id="confirmPassword" type="password" placeholder="Confirm password" required>
+<button id="registerButton" type="submit">Create Account</button>
+</form>
+
+<div class="message" id="message"></div>
+<p>Already have an account? <a href="login.html">Login</a></p>
+<p><a href="index.html">Back to Home</a></p>
+</div>
+
+<script>
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const button = document.getElementById("registerButton");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const fullName = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  if (!window.supabaseClient) {
+    message.textContent = "Connection error. Please check supabase.js.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await window.supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin + "/login.html",
+        data: { full_name: fullName }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      const { error: profileError } = await window.supabaseClient
+        .from("profiles")
+        .upsert({
+          id: data.user.id,
+          full_name: fullName,
+          email: email
+        });
+
+      if (profileError) throw profileError;
+
+      window.location.href = "dashboard.html";
+    } else {
+      message.textContent = "Account created! Please check your email to confirm your account, then log in.";
+      form.reset();
+    }
+  } catch (error) {
+    message.textContent = error.message || "Registration failed. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create Account";
+  }
+});
+</script>
+</body>
+</html>
