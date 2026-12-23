@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Virtuals | Create Account</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#07111f;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+.container{
+  width:100%;
+  max-width:440px;
+  background:#101f31;
+  border:1px solid #263b50;
+  border-radius:18px;
+  padding:30px 25px;
+}
+
+.logo{
+  text-align:center;
+  color:#38e58b;
+  font-size:23px;
+  font-weight:900;
+  margin-bottom:12px;
+}
+
+h1{
+  text-align:center;
+  font-size:25px;
+  margin:15px 0 8px;
+}
+
+.subtitle{
+  color:#9eb0c5;
+  text-align:center;
+  font-size:13px;
+  margin-bottom:25px;
+}
+
+label{
+  display:block;
+  font-size:13px;
+  margin:16px 0 7px;
+  color:#d5e1ed;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  background:#07111f;
+  border:1px solid #263b50;
+  border-radius:9px;
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+
+input:focus{
+  border-color:#38e58b;
+}
+
+button{
+  width:100%;
+  padding:15px;
+  margin-top:23px;
+  border:0;
+  border-radius:9px;
+  background:#38e58b;
+  color:#06140d;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+.package{
+  margin-top:18px;
+  padding:14px;
+  background:#14283b;
+  border:1px solid #263b50;
+  border-radius:10px;
+  color:#38e58b;
+  text-align:center;
+  font-size:13px;
+}
+
+.message{
+  display:none;
+  padding:12px;
+  margin-top:16px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.error{
+  display:block;
+  background:#451f29;
+  color:#ffb7c1;
+}
+
+.success{
+  display:block;
+  background:#123c35;
+  color:#8dffc1;
+}
+
+.bottom{
+  text-align:center;
+  margin-top:22px;
+  color:#9eb0c5;
+  font-size:13px;
+}
+
+.bottom a{
+  color:#38e58b;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+.back{
+  display:block;
+  text-align:center;
+  margin-top:20px;
+  color:#9eb0c5;
+  text-decoration:none;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">⚽ SMART VIRTUALS</div>
+
+  <h1>Create Your Account</h1>
+
+  <p class="subtitle">
+    Register to access intelligent football match analysis.
+  </p>
+
+  <form id="registerForm">
+
+    <label for="fullname">Full Name</label>
+    <input
+      type="text"
+      id="fullname"
+      placeholder="Enter your full name"
+      autocomplete="name"
+      required
+    >
+
+    <label for="email">Email Address</label>
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter your email"
+      autocomplete="email"
+      required
+    >
+
+    <label for="password">Password</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="Create a password (minimum 8 characters)"
+      autocomplete="new-password"
+      minlength="8"
+      required
+    >
+
+    <label for="confirmPassword">Confirm Password</label>
+    <input
+      type="password"
+      id="confirmPassword"
+      placeholder="Enter your password again"
+      autocomplete="new-password"
+      minlength="8"
+      required
+    >
+
+    <div class="package" id="packageDisplay">
+      Selected package: No package selected
+    </div>
+
+    <button type="submit" id="registerButton">
+      Create Account
+    </button>
+
+    <div id="message" class="message" role="status"></div>
+
+  </form>
+
+  <div class="bottom">
+    Already have an account?
+    <a href="login.html">Login</a>
+  </div>
+
+  <a href="index.html" class="back">← Back to Homepage</a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+const packages = {
+  "2-games": {name:"2 Games", price:200},
+  "3-games": {name:"3 Games", price:300},
+  "4-games": {name:"4 Games", price:500},
+  "5-games": {name:"5 Games", price:700},
+  "10-games": {name:"10 Games", price:1000},
+  "unlimited": {name:"1 Hour Unlimited", price:2000}
+};
+
+const params = new URLSearchParams(window.location.search);
+const packageId = params.get("package");
+const selectedPackage = packages[packageId] || null;
+
+const packageDisplay = document.getElementById("packageDisplay");
+
+if(selectedPackage){
+  packageDisplay.textContent =
+    "Selected package: " + selectedPackage.name +
+    " — GH₵" + selectedPackage.price.toLocaleString();
+}else{
+  packageDisplay.textContent =
+    "Selected package: None — You can choose a package later.";
+}
+
+const form = document.getElementById("registerForm");
+const button = document.getElementById("registerButton");
+const message = document.getElementById("message");
+
+function showMessage(text,type){
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+form.addEventListener("submit",async function(event){
+  event.preventDefault();
+
+  const fullname = document.getElementById("fullname").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if(fullname.length < 2){
+    showMessage("Please enter your full name.","error");
+    return;
+  }
+
+  if(password.length < 8){
+    showMessage("Your password must contain at least 8 characters.","error");
+    return;
+  }
+
+  if(password !== confirmPassword){
+    showMessage("Your passwords do not match.","error");
+    return;
+  }
+
+  if(!window.supabaseClient){
+    showMessage("Connection error. Please refresh and try again.","error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating Account...";
+
+  try{
+    const {data,error} = await window.supabaseClient.auth.signUp({
+      email:email,
+      password:password,
+      options:{
+        emailRedirectTo:window.location.origin + "/login.html",
+        data:{
+          full_name:fullname
+        }
+      }
+    });
+
+    if(error) throw error;
+
+    if(data.session){
+      showMessage(
+        "Your account has been created successfully. You can now log in.",
+        "success"
+      );
+      button.textContent = "Account Created";
+
+      setTimeout(function(){
+        window.location.href = "login.html";
+      },2000);
+
+    }else{
+      showMessage(
+        "Registration submitted! Please check your email for a confirmation link before logging in.",
+        "success"
+      );
+      button.textContent = "Check Your Email";
+    }
+
+  }catch(error){
+    showMessage(error.message || "Registration failed. Please try again.","error");
+    button.disabled = false;
+    button.textContent = "Create Account";
+  }
+});
+</script>
+
+</body>
+</html>
