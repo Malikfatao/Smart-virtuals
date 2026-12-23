@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Virtuals | Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#07111f;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+.container{
+  width:100%;
+  max-width:430px;
+  background:#101f31;
+  border:1px solid #263b50;
+  border-radius:18px;
+  padding:30px 25px;
+}
+.logo{
+  text-align:center;
+  color:#38e58b;
+  font-size:23px;
+  font-weight:900;
+}
+h1{text-align:center;font-size:25px;margin:22px 0 8px}
+.subtitle{
+  color:#9eb0c5;
+  text-align:center;
+  font-size:13px;
+  margin-bottom:28px;
+}
+label{
+  display:block;
+  font-size:13px;
+  margin:16px 0 7px;
+}
+input{
+  width:100%;
+  padding:14px;
+  background:#07111f;
+  border:1px solid #263b50;
+  border-radius:9px;
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+input:focus{border-color:#38e58b}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:23px;
+  border:0;
+  border-radius:9px;
+  background:#38e58b;
+  color:#06140d;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+}
+button:disabled{opacity:.6}
+.message{
+  display:none;
+  padding:12px;
+  margin-top:16px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.5;
+}
+.error{display:block;background:#451f29;color:#ffb7c1}
+.success{display:block;background:#123c35;color:#8dffc1}
+.links{
+  text-align:center;
+  margin-top:22px;
+  color:#9eb0c5;
+  font-size:13px;
+  line-height:2.2;
+}
+a{color:#38e58b;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">⚽ SMART VIRTUALS</div>
+
+  <h1>Welcome Back</h1>
+  <p class="subtitle">Sign in to your Smart Virtuals account.</p>
+
+  <form id="loginForm">
+    <label for="email">Email Address</label>
+    <input type="email" id="email" placeholder="Enter your email"
+      autocomplete="email" required>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Enter your password"
+      autocomplete="current-password" required>
+
+    <button type="submit" id="loginButton">Sign In</button>
+    <div id="message" class="message" role="status"></div>
+  </form>
+
+  <div class="links">
+    Don't have an account?
+    <a href="register.html">Create Account</a>
+    <br>
+    <a href="index.html">← Back to Homepage</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+const form=document.getElementById("loginForm");
+const button=document.getElementById("loginButton");
+const message=document.getElementById("message");
+
+function showMessage(text,type){
+  message.textContent=text;
+  message.className="message "+type;
+}
+
+form.addEventListener("submit",async function(event){
+  event.preventDefault();
+
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  if(!window.supabaseClient){
+    showMessage("Connection error. Please refresh and try again.","error");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Signing In...";
+
+  try{
+    const {data,error}=await window.supabaseClient.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error) throw error;
+
+    showMessage("Login successful. Opening your account...","success");
+
+    button.textContent="Login Successful";
+
+    setTimeout(function(){
+      window.location.href="dashboard.html";
+    },1000);
+
+  }catch(error){
+    showMessage(error.message || "Unable to sign in.","error");
+    button.disabled=false;
+    button.textContent="Sign In";
+  }
+});
+</script>
+
+</body>
+</html>
