@@ -1,165 +1,396 @@
 
-
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Smart Virtuals | Football Predictions</title>
-
+<title>Smart Virtuals | AI Football Predictions</title>
+<meta name="description" content="Smart Virtuals AI football match analysis and premium prediction packages.">
 <style>
-
 *{box-sizing:border-box}
-
-body{margin:0;font-family:Arial,sans-serif;background:#07111f;color:#fff}
-
-header{padding:20px;background:#0d1b2d;border-bottom:1px solid #20334a}
-
-.logo{font-size:24px;font-weight:bold;color:#38e58b}
-
-nav{margin-top:15px;color:#b8c6d9;font-size:14px}
-
-main{max-width:900px;margin:auto;padding:20px}
-
-.hero{padding:25px 20px;background:linear-gradient(135deg,#123c35,#10243a);border-radius:16px}
-
-.hero h1{font-size:30px;margin:0 0 12px}
-
-.hero p{color:#c6d6e7;line-height:1.5}
-
-.tag{color:#38e58b;font-size:12px;font-weight:bold}
-
-.btn{display:inline-block;background:#35df87;color:#06140d;padding:13px 18px;border-radius:9px;text-decoration:none;font-weight:bold;border:0}
-
-h2{font-size:21px;margin-top:28px}
-
-.match{background:#101f31;border:1px solid #26384d;border-radius:13px;padding:18px;margin:14px 0}
-
-.match-top{display:flex;justify-content:space-between;gap:10px;color:#a9bbcf;font-size:12px}
-
-.teams{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0;font-weight:bold}
-
-.vs{color:#8192a8;font-size:12px}
-
-.predictions{display:flex;gap:8px}
-
-.pick{flex:1;text-align:center;padding:12px 5px;border:1px solid #35475b;border-radius:8px;color:#dce7f4}
-
-.pick strong{display:block;color:#39e58b;margin-top:5px}
-
-.note{color:#9eb0c5;font-size:12px;line-height:1.5}
-
-footer{text-align:center;padding:28px;color:#9eb0c5}
-
+:root{
+  --bg:#07111f;
+  --panel:#101f31;
+  --panel2:#14283b;
+  --green:#38e58b;
+  --muted:#9eb0c5;
+  --border:#263b50;
+}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:white;
+}
+header{
+  background:#0b1929;
+  border-bottom:1px solid var(--border);
+  padding:17px 6%;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.nav{
+  max-width:1150px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+.logo{
+  color:var(--green);
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+nav{display:flex;gap:23px;align-items:center}
+nav a{
+  color:#bdcadd;
+  text-decoration:none;
+  font-size:13px;
+}
+nav a:hover{color:var(--green)}
+.login{
+  border:1px solid var(--green);
+  color:var(--green);
+  padding:10px 17px;
+  border-radius:8px;
+}
+main{max-width:1150px;margin:auto;padding:30px 20px}
+.hero{
+  background:linear-gradient(125deg,#123c35,#10243b 65%,#101b31);
+  border:1px solid #245044;
+  border-radius:20px;
+  padding:55px 35px;
+  position:relative;
+  overflow:hidden;
+}
+.tag{
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+.hero h1{
+  font-size:clamp(34px,6vw,55px);
+  line-height:1.12;
+  max-width:700px;
+  margin:18px 0;
+}
+.hero h1 span{color:var(--green)}
+.hero p{
+  color:#c0d0df;
+  line-height:1.8;
+  max-width:570px;
+  font-size:15px;
+}
+.btn{
+  display:inline-block;
+  background:var(--green);
+  color:#06140d;
+  padding:14px 22px;
+  border-radius:9px;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:14px;
+  border:0;
+  cursor:pointer;
+}
+.btn:hover{opacity:.88}
+.secondary{
+  display:inline-block;
+  border:1px solid #52677b;
+  color:white;
+  padding:13px 20px;
+  border-radius:9px;
+  text-decoration:none;
+  margin-left:8px;
+  font-size:14px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:22px 0 35px;
+}
+.stat{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+}
+.stat strong{
+  display:block;
+  color:var(--green);
+  font-size:17px;
+  margin-bottom:6px;
+}
+.stat small{color:var(--muted)}
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:15px;
+  margin:42px 0 20px;
+}
+.section-head h2{font-size:25px;margin:0}
+.section-head p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.packages{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.package{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:23px;
+  border-radius:15px;
+  transition:.2s;
+}
+.package:hover{
+  border-color:var(--green);
+  transform:translateY(-3px);
+}
+.package .games{
+  color:var(--green);
+  font-size:13px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+.price{
+  font-size:29px;
+  font-weight:900;
+  margin:13px 0 7px;
+}
+.package p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+.package .btn{
+  display:block;
+  text-align:center;
+  margin-top:20px;
+}
+.unlimited{
+  background:linear-gradient(140deg,#123c35,#10243b);
+  border-color:#31805d;
+}
+.unlimited .price{color:var(--green)}
+.badge{
+  display:inline-block;
+  color:#07111f;
+  background:var(--green);
+  font-size:10px;
+  font-weight:bold;
+  padding:6px 9px;
+  border-radius:20px;
+  margin-bottom:12px;
+}
+.steps{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:13px;
+}
+.step{
+  padding:20px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  border-radius:13px;
+}
+.step .number{
+  color:var(--green);
+  font-size:23px;
+  font-weight:bold;
+}
+.step h3{font-size:15px}
+.step p{color:var(--muted);font-size:12px;line-height:1.7}
+.notice{
+  margin-top:30px;
+  padding:19px;
+  background:#101f31;
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+footer{
+  border-top:1px solid var(--border);
+  margin-top:55px;
+  padding:30px 20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+}
+footer strong{color:var(--green)}
+@media(max-width:750px){
+  nav{gap:12px}
+  nav a{font-size:11px}
+  .packages{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:38px 22px}
+}
+@media(max-width:480px){
+  header{padding:15px}
+  .logo{font-size:18px}
+  nav a:not(.login){display:none}
+  .login{padding:9px 12px}
+  main{padding:20px 14px}
+  .packages{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .section-head h2{font-size:21px}
+  .secondary{margin:12px 0 0}
+}
 </style>
-
 </head>
-
 <body>
 
 <header>
-
-  <div class="logo">⚽ SMART VIRTUALS</div>
-
-  <nav>HOME　　VIRTUAL FOOTBALL　　PREDICTIONS</nav>
-
+  <div class="nav">
+    <div class="logo">⚽ SMART VIRTUALS</div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#packages">Packages</a>
+      <a href="#how">How It Works</a>
+      <a class="login" href="login.html">Login</a>
+    </nav>
+  </div>
 </header>
 
 <main>
 
-  <section class="hero">
+<section class="hero" id="home">
+  <div class="tag">INTELLIGENT FOOTBALL ANALYSIS</div>
+  <h1>Make smarter football decisions with <span>AI Analysis.</span></h1>
+  <p>
+    Upload screenshots of your selected football matches.
+    Let Smart Virtuals AI analyse the fixtures and provide
+    match insights, possible outcomes and confidence estimates.
+  </p>
+  <a href="#packages" class="btn">Explore Packages →</a>
+  <a href="register.html" class="secondary">Create Account</a>
+</section>
 
-    <div class="tag">YOUR VIRTUAL FOOTBALL HUB</div>
+<section class="stats">
+  <div class="stat">
+    <strong>AI POWERED</strong>
+    <small>Football match analysis</small>
+  </div>
+  <div class="stat">
+    <strong>YOUR MATCHES</strong>
+    <small>Upload your own screenshots</small>
+  </div>
+  <div class="stat">
+    <strong>FLEXIBLE ACCESS</strong>
+    <small>Choose your preferred package</small>
+  </div>
+</section>
 
-    <h1>Smart Virtual Predictions</h1>
+<section id="packages">
+  <div class="section-head">
+    <div>
+      <h2>Choose Your Package</h2>
+      <p>Select the number of matches you want analysed.</p>
+    </div>
+  </div>
 
-    <p>Explore virtual football matches and view sample match predictions in one place.</p>
+  <div class="packages">
 
-    <a class="btn" href="#matches">View Matches ↓</a>
-
-  </section>
-
-  <h2>⚡ Virtual Football Matches</h2>
-
-  <p class="note">Demo predictions only. These are examples, not live results or guaranteed winning tips.</p>
-
-  <section id="matches">
-
-    <div class="match">
-
-      <div class="match-top"><span>VIRTUAL LEAGUE</span><span>DEMO MATCH 01</span></div>
-
-      <div class="teams"><span>Blue FC</span><span class="vs">VS</span><span>Red United</span></div>
-
-      <div class="predictions">
-
-        <div class="pick">1<strong>Home</strong></div>
-
-        <div class="pick">X<strong>Draw</strong></div>
-
-        <div class="pick">2<strong>Away</strong></div>
-
-      </div>
-
+    <div class="package">
+      <div class="games">STARTER</div>
+      <div class="price">GH₵200</div>
+      <p>2 football matches<br>AI analysis access</p>
+      <a class="btn" href="register.html?package=2-games">Choose Package</a>
     </div>
 
-    <div class="match">
-
-      <div class="match-top"><span>VIRTUAL LEAGUE</span><span>DEMO MATCH 02</span></div>
-
-      <div class="teams"><span>City Stars</span><span class="vs">VS</span><span>United FC</span></div>
-
-      <div class="predictions">
-
-        <div class="pick">1<strong>Home</strong></div>
-
-        <div class="pick">X<strong>Draw</strong></div>
-
-        <div class="pick">2<strong>Away</strong></div>
-
-      </div>
-
+    <div class="package">
+      <div class="games">BASIC</div>
+      <div class="price">GH₵300</div>
+      <p>3 football matches<br>AI analysis access</p>
+      <a class="btn" href="register.html?package=3-games">Choose Package</a>
     </div>
 
-    <div class="match">
-
-      <div class="match-top"><span>VIRTUAL LEAGUE</span><span>DEMO MATCH 03</span></div>
-
-      <div class="teams"><span>Golden FC</span><span class="vs">VS</span><span>Royal FC</span></div>
-
-      <div class="predictions">
-
-        <div class="pick">1<strong>Home</strong></div>
-
-        <div class="pick">X<strong>Draw</strong></div>
-
-        <div class="pick">2<strong>Away</strong></div>
-
-      </div>
-
+    <div class="package">
+      <div class="games">STANDARD</div>
+      <div class="price">GH₵500</div>
+      <p>4 football matches<br>AI analysis access</p>
+      <a class="btn" href="register.html?package=4-games">Choose Package</a>
     </div>
 
-  </section>
+    <div class="package">
+      <div class="games">ADVANCED</div>
+      <div class="price">GH₵700</div>
+      <p>5 football matches<br>AI analysis access</p>
+      <a class="btn" href="register.html?package=5-games">Choose Package</a>
+    </div>
 
-  <section class="hero">
+    <div class="package">
+      <div class="games">PRO</div>
+      <div class="price">GH₵1,000</div>
+      <p>10 football matches<br>AI analysis access</p>
+      <a class="btn" href="register.html?package=10-games">Choose Package</a>
+    </div>
 
-    <h2>Need Help?</h2>
+    <div class="package unlimited">
+      <div class="badge">PREMIUM ACCESS</div>
+      <div class="games">UNLIMITED</div>
+      <div class="price">GH₵2,000</div>
+      <p>Unlimited match analyses<br>Valid for one hour after activation</p>
+      <a class="btn" href="register.html?package=unlimited">Choose Package</a>
+    </div>
 
-    <p>Contact Smart Virtuals on WhatsApp for enquiries.</p>
+  </div>
+</section>
 
-    <a class="btn" href="https://wa.me/233535422231" target="_blank" rel="noopener">Chat on WhatsApp</a>
+<section id="how">
+  <div class="section-head">
+    <div>
+      <h2>How Smart Virtuals Works</h2>
+      <p>Four simple steps to access your AI analysis.</p>
+    </div>
+  </div>
 
-  </section>
+  <div class="steps">
+    <div class="step">
+      <div class="number">01</div>
+      <h3>Create Account</h3>
+      <p>Register your Smart Virtuals customer account.</p>
+    </div>
+    <div class="step">
+      <div class="number">02</div>
+      <h3>Buy Package</h3>
+      <p>Select a package and pay through our merchant code.</p>
+    </div>
+    <div class="step">
+      <div class="number">03</div>
+      <h3>Upload Matches</h3>
+      <p>Upload screenshots from your football app.</p>
+    </div>
+    <div class="step">
+      <div class="number">04</div>
+      <h3>Get AI Analysis</h3>
+      <p>Receive AI-generated match insights and predictions.</p>
+    </div>
+  </div>
+</section>
+
+<div class="notice">
+  <strong>Important information:</strong> Smart Virtuals provides
+  AI-generated football analysis and estimated outcomes.
+  Predictions are not guaranteed results. Football outcomes
+  are uncertain and users should make their own decisions.
+</div>
 
 </main>
 
-<footer>© 2026 Smart Virtuals. All rights reserved.</footer>
+<footer>
+  <strong>SMART VIRTUALS</strong><br><br>
+  Intelligent Football Analysis<br><br>
+  © 2026 Smart Virtuals. All rights reserved.
+</footer>
 
 </body>
-
 </html>
