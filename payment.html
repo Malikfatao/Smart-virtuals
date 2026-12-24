@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Virtuals - Payment</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;background:#07111f;color:white;
+  font-family:Arial,sans-serif;
+}
+.container{
+  max-width:520px;margin:30px auto;background:#101f31;
+  border:1px solid #263b50;border-radius:17px;padding:25px;
+}
+h1{text-align:center;color:#38e58b;margin-top:5px}
+.subtitle{text-align:center;color:#9eb0c5;font-size:13px}
+.package{
+  background:#123c35;border:1px solid #31805d;
+  padding:18px;border-radius:12px;margin:22px 0;
+}
+.package small{color:#b9d9ca}
+.price{font-size:29px;font-weight:bold;color:#38e58b;margin-top:8px}
+h3{font-size:16px;margin-top:25px}
+.method{
+  display:block;background:#07111f;border:1px solid #263b50;
+  padding:15px;border-radius:10px;margin:10px 0;cursor:pointer;
+}
+.method:has(input:checked){border-color:#38e58b;background:#102c29}
+.method input{accent-color:#38e58b;margin-right:8px}
+.details{
+  background:#14283b;padding:15px;border-radius:10px;
+  margin-top:15px;line-height:1.8;font-size:14px;
+}
+.details strong{color:#38e58b}
+label.field{display:block;margin-top:18px;font-size:13px}
+input[type=text]{
+  width:100%;padding:14px;margin-top:8px;background:#07111f;
+  border:1px solid #34465d;border-radius:8px;color:white;
+  font-size:15px;
+}
+button{
+  width:100%;padding:15px;margin-top:20px;border:0;
+  border-radius:9px;background:#38e58b;color:#07111f;
+  font-size:15px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.5}
+.message{
+  padding:12px;border-radius:8px;margin-top:15px;
+  font-size:13px;line-height:1.6;display:none;
+}
+.error{display:block;background:#451f29;color:#ffb7c1}
+.success{display:block;background:#123c35;color:#8dffc1}
+a{color:#38e58b;text-decoration:none}
+.back{text-align:center;margin-top:22px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>SMART VIRTUALS</h1>
+  <p class="subtitle">Complete your package payment</p>
+
+  <div class="package">
+    <small>SELECTED PACKAGE</small>
+    <div id="packageName">Loading package...</div>
+    <div class="price" id="packagePrice">---</div>
+  </div>
+
+  <h3>1. Choose payment method</h3>
+
+  <label class="method">
+    <input type="radio" name="paymentMethod" value="mtn_merchant" checked>
+    MTN Merchant Code
+  </label>
+
+  <label class="method">
+    <input type="radio" name="paymentMethod" value="mtn_personal">
+    MTN Personal Number
+  </label>
+
+  <label class="method">
+    <input type="radio" name="paymentMethod" value="telecel">
+    Telecel Cash
+  </label>
+
+  <div class="details" id="paymentDetails"></div>
+
+  <h3>2. Submit your transaction</h3>
+  <p class="subtitle" style="text-align:left">
+    After making payment, enter the transaction reference from your payment confirmation.
+  </p>
+
+  <form id="paymentForm">
+    <label class="field" for="reference">Transaction reference</label>
+    <input type="text" id="reference"
+      placeholder="Enter transaction reference"
+      maxlength="120" required>
+
+    <button type="submit" id="submitButton">
+      Submit Payment
+    </button>
+  </form>
+
+  <div id="message" class="message" role="status"></div>
+
+  <div class="back">
+    <a href="dashboard.html">My Dashboard</a> |
+    <a href="index.html">Home</a>
+  </div>
+</div>
+
+<script>
+const client=window.supabaseClient;
+const params=new URLSearchParams(window.location.search);
+const packageSlug=params.get("package");
+
+const packageName=document.getElementById("packageName");
+const packagePrice=document.getElementById("packagePrice");
+const paymentDetails=document.getElementById("paymentDetails");
+const paymentForm=document.getElementById("paymentForm");
+const submitButton=document.getElementById("submitButton");
+const message=document.getElementById("message");
+
+let selectedPackage=null;
+
+function showMessage(text,type){
+  message.textContent=text;
+  message.className="message "+type;
+}
+
+const methods={
+  mtn_merchant:{
+    number:"976647",
+    name:"Malik Fatao",
+    dial:"*170#",
+    title:"MTN Merchant Code"
+  },
+  mtn_personal:{
+    number:"0548401523",
+    name:"Blessing Kwaw",
+    dial:"*170#",
+    title:"MTN Personal Number"
+  },
+  telecel:{
+    number:"0209145890",
+    name:"Malik Fatao",
+    dial:"*110#",
+    title:"Telecel Cash"
+  }
+};
+
+function updatePaymentDetails(){
+  const selected=document.querySelector(
+    'input[name="paymentMethod"]:checked'
+  ).value;
+
+  const method=methods[selected];
+
+  paymentDetails.innerHTML=`
+    <strong>${method.title}</strong><br>
+    Payment number/code: <strong>${method.number}</strong><br>
+    Recipient name: <strong>${method.name}</strong><br>
+    Dial: <strong>${method.dial}</strong><br><br>
+    Please confirm the recipient name before sending money.
+  `;
+}
+
+document.querySelectorAll('input[name="paymentMethod"]').forEach(input=>{
+  input.addEventListener("change",updatePaymentDetails);
+});
+
+async function initializePage(){
+  if(!client){
+    packageName.textContent="Connection error";
+    showMessage("Supabase connection is unavailable.","error");
+    submitButton.disabled=true;
+    return;
+  }
+
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+
+  if(sessionError || !session){
+    window.location.href="login.html?package="+encodeURIComponent(packageSlug || "");
+    return;
+  }
+
+  if(!packageSlug){
+    packageName.textContent="No package selected";
+    showMessage("Please return to the homepage and select a package.","error");
+    submitButton.disabled=true;
+    return;
+  }
+
+  const {data,error}=await client
+    .from("packages")
+    .select("id,slug,name,matches,price_ghs,duration_seconds")
+    .eq("slug",packageSlug)
+    .eq("active",true)
+    .maybeSingle();
+
+  if(error || !data){
+    packageName.textContent="Package unavailable";
+    showMessage("We could not find this package. Please select another package.","error");
+    submitButton.disabled=true;
+    return;
+  }
+
+  selectedPackage=data;
+  packageName.textContent=data.name;
+  packagePrice.textContent="GH₵"+Number(data.price_ghs).toLocaleString("en-GH",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+
+  updatePaymentDetails();
+}
+
+paymentForm.addEventListener("submit",async function(event){
+  event.preventDefault();
+
+  if(!selectedPackage){
+    showMessage("Please wait for the package to load.","error");
+    return;
+  }
+
+  const reference=document.getElementById("reference").value.trim();
+  const paymentMethod=document.querySelector(
+    'input[name="paymentMethod"]:checked'
+  ).value;
+
+  if(reference.length<3){
+    showMessage("Please enter a valid transaction reference.","error");
+    return;
+  }
+
+  submitButton.disabled=true;
+  submitButton.textContent="Submitting...";
+
+  try{
+    const {data:{session}}=await client.auth.getSession();
+
+    if(!session){
+      window.location.href="login.html?package="+encodeURIComponent(packageSlug);
+      return;
+    }
+
+    const {data,error}=await client.rpc("submit_payment_request",{
+      p_package_slug:packageSlug,
+      p_payment_method:paymentMethod,
+      p_transaction_reference:reference
+    });
+
+    if(error) throw error;
+
+    showMessage(
+      "Payment request submitted successfully! Your payment is pending admin approval. Your package will activate after approval.",
+      "success"
+    );
+
+    paymentForm.reset();
+    document.getElementById("reference").value="";
+    updatePaymentDetails();
+
+  }catch(error){
+    showMessage(error.message || "Payment submission failed. Please try again.","error");
+  }finally{
+    submitButton.disabled=false;
+    submitButton.textContent="Submit Payment";
+  }
+});
+
+initializePage();
+</script>
+</body>
+</html>
