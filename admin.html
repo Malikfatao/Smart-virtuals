@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Virtuals - Admin Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#07111f;
+  --panel:#101f31;
+  --green:#38e58b;
+  --muted:#9aacc0;
+  --border:rgba(255,255,255,.09);
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  background:#0b1929;
+  border-bottom:1px solid var(--border);
+  padding:18px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.logo{color:var(--green);font-weight:bold;font-size:19px}
+
+button{
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.logout{
+  background:transparent;
+  border:1px solid var(--green);
+  color:white;
+}
+
+main{max-width:1200px;margin:auto;padding:28px 16px}
+
+h1{font-size:27px;margin:0 0 8px}
+.subtitle{color:var(--muted);margin:0 0 25px}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;
+}
+
+.stat,.request{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:18px;
+}
+
+.stat small{color:var(--muted)}
+.stat h2{color:var(--green);font-size:28px;margin:10px 0 0}
+
+.section-title{margin:30px 0 15px;font-size:20px}
+
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.refresh{background:#26384a;color:white}
+
+#requests{
+  display:grid;
+  gap:14px;
+}
+
+.request h3{margin:0 0 12px;font-size:18px}
+
+.details{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;
+}
+
+.detail small{
+  color:var(--muted);
+  display:block;
+  margin-bottom:5px;
+}
+
+.detail strong{
+  overflow-wrap:anywhere;
+  font-size:14px;
+}
+
+.status{
+  display:inline-block;
+  padding:7px 11px;
+  border-radius:20px;
+  background:#26384a;
+  font-size:12px;
+  margin-top:12px;
+}
+
+.pending{color:#ffd27a}
+.approved{color:var(--green)}
+.rejected{color:#ff8888}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:17px;
+}
+
+.approve{background:var(--green);color:#06150d}
+.reject{background:#a83243;color:white}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.empty,.notice{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:12px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.notice{margin-top:18px}
+
+#message{
+  padding:20px;
+  color:var(--muted);
+  text-align:center;
+}
+
+footer{
+  text-align:center;
+  color:#71849a;
+  padding:30px 12px;
+  font-size:12px;
+}
+
+@media(max-width:600px){
+  header{padding:15px}
+  .logo{font-size:16px}
+  main{padding:24px 13px}
+  h1{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">⚽ SMART VIRTUALS ADMIN</div>
+  <button class="logout" id="logoutBtn">Logout</button>
+</header>
+
+<main id="adminPanel" style="display:none">
+
+  <h1>Admin Dashboard</h1>
+  <p class="subtitle">Manage customer payments and package activation.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <small>Total Requests</small>
+      <h2 id="totalCount">0</h2>
+    </div>
+
+    <div class="stat">
+      <small>Pending</small>
+      <h2 id="pendingCount">0</h2>
+    </div>
+
+    <div class="stat">
+      <small>Approved</small>
+      <h2 id="approvedCount">0</h2>
+    </div>
+
+    <div class="stat">
+      <small>Rejected</small>
+      <h2 id="rejectedCount">0</h2>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <h2 class="section-title">Customer Payment Requests</h2>
+    <button class="refresh" id="refreshBtn">↻ Refresh</button>
+  </div>
+
+  <div id="requests">
+    <div class="empty">Loading payment requests...</div>
+  </div>
+
+  <div class="notice">
+    Important: Always confirm that the money has arrived in the correct
+    MTN or Telecel account before approving a payment. Submitting a
+    transaction reference does not prove that payment was received.
+  </div>
+
+</main>
+
+<div id="message">Checking administrator access...</div>
+
+<footer>© 2026 Smart Virtuals. Admin access only.</footer>
+
+<script>
+const client = window.supabaseClient;
+
+const message = document.getElementById("message");
+const adminPanel = document.getElementById("adminPanel");
+const requestsBox = document.getElementById("requests");
+
+let paymentRequests = [];
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
+  });
+}
+
+function formatDate(value){
+  if(!value) return "Not available";
+
+  return new Date(value).toLocaleString("en-GH",{
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
+}
+
+function methodName(method){
+  const methods = {
+    mtn_merchant:"MTN Merchant",
+    mtn_personal:"MTN Personal",
+    telecel:"Telecel Cash"
+  };
+
+  return methods[method] || method || "Not provided";
+}
+
+async function loadRequests(){
+
+  requestsBox.innerHTML =
+    '<div class="empty">Loading payment requests...</div>';
+
+  const {data:payments,error} = await client
+    .from("payment_requests")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    requestsBox.textContent =
+      "Could not load payment requests: " + error.message;
+    return;
+  }
+
+  paymentRequests = payments || [];
+
+  document.getElementById("totalCount").textContent =
+    paymentRequests.length;
+
+  document.getElementById("pendingCount").textContent =
+    paymentRequests.filter(p=>p.status==="pending").length;
+
+  document.getElementById("approvedCount").textContent =
+    paymentRequests.filter(p=>p.status==="approved").length;
+
+  document.getElementById("rejectedCount").textContent =
+    paymentRequests.filter(p=>p.status==="rejected").length;
+
+  if(paymentRequests.length===0){
+    requestsBox.innerHTML =
+      '<div class="empty">No customer payment requests found yet.</div>';
+    return;
+  }
+
+  const userIds = [...new Set(paymentRequests.map(p=>p.user_id))];
+  const packageIds = [...new Set(paymentRequests.map(p=>p.package_id))];
+
+  const [{data:profiles},{data:packages}] = await Promise.all([
+    client.from("profiles").select("id,full_name,email").in("id",userIds),
+    client.from("packages").select("id,name,slug").in("id",packageIds)
+  ]);
+
+  const profileMap = {};
+  const packageMap = {};
+
+  (profiles || []).forEach(p=>profileMap[p.id]=p);
+  (packages || []).forEach(p=>packageMap[p.id]=p);
+
+  requestsBox.innerHTML = paymentRequests.map(payment=>{
+
+    const profile = profileMap[payment.user_id] || {};
+    const pack = packageMap[payment.package_id] || {};
+
+    const status = payment.status || "pending";
+    const statusClass = ["pending","approved","rejected"].includes(status)
+      ? status : "pending";
+
+    const actions = status==="pending" ? `
+      <div class="actions">
+        <button class="approve" data-action="approve"
+          data-id="${escapeHTML(payment.id)}">
+          Approve Payment
+        </button>
+
+        <button class="reject" data-action="reject"
+          data-id="${escapeHTML(payment.id)}">
+          Reject Payment
+        </button>
+      </div>
+    ` : "";
+
+    return `
+      <article class="request">
+        <h3>${escapeHTML(profile.full_name || "Customer")}</h3>
+
+        <div class="details">
+          <div class="detail">
+            <small>Email</small>
+            <strong>${escapeHTML(profile.email || payment.user_id)}</strong>
+          </div>
+
+          <div class="detail">
+            <small>Package</small>
+            <strong>${escapeHTML(pack.name || "Unknown package")}</strong>
+          </div>
+
+          <div class="detail">
+            <small>Amount</small>
+            <strong>GH₵${escapeHTML(Number(payment.amount_ghs).toFixed(2))}</strong>
+          </div>
+
+          <div class="detail">
+            <small>Payment Method</small>
+            <strong>${escapeHTML(methodName(payment.payment_method))}</strong>
+          </div>
+
+          <div class="detail">
+            <small>Transaction Reference</small>
+            <strong>${escapeHTML(payment.transaction_reference)}</strong>
+          </div>
+
+          <div class="detail">
+            <small>Submitted</small>
+            <strong>${escapeHTML(formatDate(payment.created_at))}</strong>
+          </div>
+        </div>
+
+        <span class="status ${statusClass}">
+          ${escapeHTML(status.toUpperCase())}
+        </span>
+
+        ${actions}
+      </article>
+    `;
+
+  }).join("");
+}
+
+async function initializeAdmin(){
+
+  try{
+
+    if(!client){
+      throw new Error("Supabase connection could not be loaded.");
+    }
+
+    const {data:{user},error:authError} =
+      await client.auth.getUser();
+
+    if(authError || !user){
+      window.location.replace("login.html");
+      return;
+    }
+
+    const {data:admin,error:adminError} = await client
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id",user.id)
+      .maybeSingle();
+
+    if(adminError){
+      throw adminError;
+    }
+
+    if(!admin){
+      message.textContent =
+        "Access denied. This account is not registered as an administrator.";
+      return;
+    }
+
+    message.style.display="none";
+    adminPanel.style.display="block";
+
+    await loadRequests();
+
+  }catch(error){
+
+    message.textContent =
+      "Unable to open admin dashboard: " + error.message;
+
+    console.error(error);
+  }
+}
+
+requestsBox.addEventListener("click",async function(event){
+
+  const button = event.target.closest("button[data-action]");
+
+  if(!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  const payment = paymentRequests.find(p=>p.id===id);
+
+  if(!payment || payment.status!=="pending"){
+    alert("This payment request is no longer pending.");
+    await loadRequests();
+    return;
+  }
+
+  if(action==="approve"){
+
+    const confirmed = confirm(
+      "Have you confirmed that this payment has arrived?\n\nOnly approve after checking your account."
+    );
+
+    if(!confirmed) return;
+
+  }else if(action==="reject"){
+
+    const confirmed = confirm(
+      "Are you sure you want to reject this payment request?"
+    );
+
+    if(!confirmed) return;
+  }
+
+  button.disabled=true;
+
+  try{
+
+    const functionName = action==="approve"
+      ? "approve_payment_request"
+      : "reject_payment_request";
+
+    const {data,error} = await client.rpc(functionName,{
+      p_payment_request_id:id
+    });
+
+    if(error) throw error;
+
+    if(data && data.error){
+      throw new Error(data.error);
+    }
+
+    alert(
+      action==="approve"
+        ? "Payment approved. The customer's package has been activated."
+        : "Payment request rejected successfully."
+    );
+
+    await loadRequests();
+
+  }catch(error){
+
+    alert("Action failed: " + error.message);
+    button.disabled=false;
+
+  }
+});
+
+document.getElementById("refreshBtn").addEventListener(
+  "click",loadRequests
+);
+
+document.getElementById("logoutBtn").addEventListener(
+  "click",async function(){
+
+    const {error} = await client.auth.signOut();
+
+    if(error){
+      alert("Logout failed: " + error.message);
+      return;
+    }
+
+    window.location.replace("login.html");
+  }
+);
+
+initializeAdmin();
+</script>
+
+</body>
+</html>
