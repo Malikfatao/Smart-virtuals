@@ -10,183 +10,148 @@
 <script src="supabase.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+:root{
+  --bg:#07111f;
+  --panel:#101f31;
+  --green:#38e58b;
+  --muted:#9aacc0;
+  --border:rgba(255,255,255,.08);
 }
 
-:root {
-  --bg: #07111f;
-  --panel: #101f31;
-  --panel2: #172a40;
-  --green: #38e58b;
-  --muted: #9aacc0;
-  --border: rgba(255,255,255,.08);
+body{
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: white;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 6%;
+  background:#0b1929;
+  border-bottom:1px solid var(--border);
 }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 6%;
-  background: #0b1929;
-  border-bottom: 1px solid var(--border);
-  gap: 12px;
+.logo{font-size:20px;font-weight:bold;color:var(--green)}
+
+.logout{
+  background:transparent;
+  color:white;
+  border:1px solid var(--green);
+  padding:10px 17px;
+  border-radius:8px;
+  cursor:pointer;
 }
 
-.logo {
-  font-size: 20px;
-  font-weight: bold;
-  color: var(--green);
+main{max-width:1100px;margin:auto;padding:35px 18px}
+
+.welcome{margin-bottom:28px}
+.welcome h1{margin:0 0 10px;font-size:28px}
+.welcome p,.card p{color:var(--muted);line-height:1.6}
+
+.section-title{font-size:20px;margin:30px 0 15px}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
 }
 
-.logout {
-  background: transparent;
-  color: white;
-  border: 1px solid var(--green);
-  padding: 10px 17px;
-  border-radius: 8px;
-  cursor: pointer;
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:22px;
 }
 
-main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 35px 18px;
+.card small{color:var(--muted);font-size:13px}
+
+.card h2{
+  margin:13px 0 5px;
+  font-size:28px;
+  color:var(--green);
 }
 
-.welcome {
-  margin-bottom: 28px;
+.status{
+  display:inline-block;
+  background:rgba(255,255,255,.08);
+  color:#ffd27a;
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:12px;
+  margin-top:10px;
 }
 
-.welcome h1 {
-  margin: 0 0 10px;
-  font-size: 28px;
+.action-card{
+  background:linear-gradient(135deg,#102b32,#101f31);
+  border:1px solid rgba(56,229,139,.2);
 }
 
-.welcome p {
-  color: var(--muted);
-  margin: 0;
-  overflow-wrap: anywhere;
+.primary-btn{
+  display:inline-block;
+  background:var(--green);
+  color:#06150d;
+  text-decoration:none;
+  font-weight:bold;
+  padding:13px 20px;
+  border-radius:9px;
+  margin-top:12px;
 }
 
-.section-title {
-  font-size: 20px;
-  margin: 30px 0 15px;
+.package-card h3{margin:0 0 10px;font-size:19px}
+.package-price{font-size:25px;color:var(--green);font-weight:bold}
+.package-card p{font-size:14px}
+
+.package-btn{
+  display:block;
+  text-align:center;
+  background:var(--green);
+  color:#06150d;
+  text-decoration:none;
+  font-weight:bold;
+  padding:13px;
+  border-radius:9px;
+  margin-top:15px;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+.info{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:12px;
+  color:var(--muted);
+  line-height:1.7;
+  font-size:14px;
 }
 
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 22px;
+.disabled-btn{
+  display:inline-block;
+  background:#26384a;
+  color:#91a1b2;
+  padding:13px 20px;
+  border-radius:9px;
+  margin-top:12px;
 }
 
-.card small {
-  color: var(--muted);
-  font-size: 13px;
+footer{
+  text-align:center;
+  padding:30px 15px;
+  color:#71849a;
+  font-size:12px;
 }
 
-.card h2 {
-  margin: 13px 0 5px;
-  font-size: 28px;
-  color: var(--green);
-}
+#message{text-align:center;color:var(--muted);padding:25px}
 
-.card p {
-  color: var(--muted);
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.status {
-  display: inline-block;
-  background: rgba(255,255,255,.08);
-  color: #ffd27a;
-  padding: 7px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  margin-top: 10px;
-}
-
-.action-card {
-  background: linear-gradient(135deg, #102b32, #101f31);
-  border: 1px solid rgba(56,229,139,.2);
-}
-
-.primary-btn {
-  display: inline-block;
-  background: var(--green);
-  color: #06150d;
-  text-decoration: none;
-  font-weight: bold;
-  padding: 13px 20px;
-  border-radius: 9px;
-  margin-top: 12px;
-}
-
-.disabled-btn {
-  display: inline-block;
-  background: #26384a;
-  color: #91a1b2;
-  padding: 13px 20px;
-  border-radius: 9px;
-  margin-top: 12px;
-  cursor: not-allowed;
-}
-
-.info {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 18px;
-  border-radius: 12px;
-  color: var(--muted);
-  line-height: 1.7;
-  font-size: 14px;
-}
-
-footer {
-  text-align: center;
-  padding: 30px 15px;
-  color: #71849a;
-  font-size: 12px;
-}
-
-#message {
-  text-align: center;
-  color: var(--muted);
-  padding: 25px;
-}
-
-@media(max-width:600px) {
-  header {
-    padding: 16px;
-  }
-
-  .logo {
-    font-size: 17px;
-  }
-
-  main {
-    padding: 27px 15px;
-  }
-
-  .welcome h1 {
-    font-size: 24px;
-  }
+@media(max-width:600px){
+  header{padding:16px}
+  .logo{font-size:17px}
+  main{padding:27px 15px}
+  .welcome h1{font-size:24px}
 }
 </style>
 </head>
@@ -236,12 +201,60 @@ footer {
   <div class="card action-card">
     <h2 style="font-size:22px;">Unlock AI Match Analysis</h2>
     <p>
-      Choose an analysis package to submit your payment
+      Choose an analysis package and submit your payment
       for manual verification and account activation.
     </p>
-    <a href="index.html#packages" class="primary-btn">
+    <a href="#packages" class="primary-btn">
       View Packages
     </a>
+  </div>
+
+  <h2 class="section-title" id="packages">Choose Your Package</h2>
+
+  <div class="grid">
+
+    <div class="card package-card">
+      <h3>2 Games</h3>
+      <div class="package-price">GH₵200</div>
+      <p>2 match-analysis credits.</p>
+      <a href="payment.html?package=2-games" class="package-btn">Select Package</a>
+    </div>
+
+    <div class="card package-card">
+      <h3>3 Games</h3>
+      <div class="package-price">GH₵300</div>
+      <p>3 match-analysis credits.</p>
+      <a href="payment.html?package=3-games" class="package-btn">Select Package</a>
+    </div>
+
+    <div class="card package-card">
+      <h3>4 Games</h3>
+      <div class="package-price">GH₵500</div>
+      <p>4 match-analysis credits.</p>
+      <a href="payment.html?package=4-games" class="package-btn">Select Package</a>
+    </div>
+
+    <div class="card package-card">
+      <h3>5 Games</h3>
+      <div class="package-price">GH₵700</div>
+      <p>5 match-analysis credits.</p>
+      <a href="payment.html?package=5-games" class="package-btn">Select Package</a>
+    </div>
+
+    <div class="card package-card">
+      <h3>10 Games</h3>
+      <div class="package-price">GH₵1,000</div>
+      <p>10 match-analysis credits.</p>
+      <a href="payment.html?package=10-games" class="package-btn">Select Package</a>
+    </div>
+
+    <div class="card package-card">
+      <h3>1 Hour Unlimited</h3>
+      <div class="package-price">GH₵2,000</div>
+      <p>Unlimited match analysis for one hour.</p>
+      <a href="payment.html?package=unlimited" class="package-btn">Select Package</a>
+    </div>
+
   </div>
 
   <h2 class="section-title">Upload Match Screenshots</h2>
@@ -258,10 +271,9 @@ footer {
   <h2 class="section-title">Important Information</h2>
 
   <div class="info">
-    Your account dashboard is connected to Smart Virtuals.
-    Package credits and payment approvals will appear here
-    after the secure payment and administration system is
-    completed.
+    Your Smart Virtuals account is connected.
+    Package credits and payment approvals will appear
+    after your payment has been verified and your package activated.
 
     <br><br>
 
@@ -278,64 +290,62 @@ footer {
 </footer>
 
 <script>
-async function loadDashboard() {
-  const message = document.getElementById("message");
-  const dashboard = document.getElementById("dashboard");
+async function loadDashboard(){
 
-  try {
-    if (!window.supabaseClient) {
+  const message=document.getElementById("message");
+  const dashboard=document.getElementById("dashboard");
+
+  try{
+
+    if(!window.supabaseClient){
       throw new Error("Supabase connection could not be loaded.");
     }
 
-    const { data, error } =
-      await window.supabaseClient.auth.getUser();
+    const {data,error}=await window.supabaseClient.auth.getUser();
 
-    if (error || !data.user) {
+    if(error || !data.user){
       window.location.replace("login.html");
       return;
     }
 
-    const user = data.user;
-    const fullName =
+    const user=data.user;
+
+    const fullName=
       user.user_metadata?.full_name ||
       user.email?.split("@")[0] ||
       "Customer";
 
-    document.getElementById("customerName").textContent =
-      fullName;
+    document.getElementById("customerName").textContent=fullName;
+    document.getElementById("customerEmail").textContent=user.email || "";
 
-    document.getElementById("customerEmail").textContent =
-      user.email || "";
+    message.style.display="none";
+    dashboard.style.display="block";
 
-    message.style.display = "none";
-    dashboard.style.display = "block";
+  }catch(error){
 
-  } catch (error) {
-    message.textContent =
+    message.textContent=
       "Unable to load your account. Please refresh the page or log in again.";
+
     console.error(error);
   }
 }
 
-document.getElementById("logoutBtn").addEventListener(
-  "click",
-  async function() {
-    if (!window.supabaseClient) {
-      alert("Supabase connection is unavailable.");
-      return;
-    }
+document.getElementById("logoutBtn").addEventListener("click",async function(){
 
-    const { error } =
-      await window.supabaseClient.auth.signOut();
-
-    if (error) {
-      alert("Logout failed. Please try again.");
-      return;
-    }
-
-    window.location.replace("login.html");
+  if(!window.supabaseClient){
+    alert("Supabase connection is unavailable.");
+    return;
   }
-);
+
+  const {error}=await window.supabaseClient.auth.signOut();
+
+  if(error){
+    alert("Logout failed. Please try again.");
+    return;
+  }
+
+  window.location.replace("login.html");
+});
 
 loadDashboard();
 </script>
