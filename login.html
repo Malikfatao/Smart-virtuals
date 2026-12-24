@@ -8,91 +8,43 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:#07111f;
-  color:white;
-  font-family:Arial,sans-serif;
+  margin:0;min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:20px;background:#07111f;
+  color:white;font-family:Arial,sans-serif;
 }
 .container{
-  width:100%;
-  max-width:430px;
-  background:#101f31;
-  border:1px solid #263b50;
-  border-radius:18px;
-  padding:30px 25px;
+  width:100%;max-width:430px;background:#101f31;
+  border:1px solid #263b50;border-radius:18px;padding:30px 25px;
 }
-.logo{
-  text-align:center;
-  color:#38e58b;
-  font-size:23px;
-  font-weight:900;
-}
+.logo{text-align:center;color:#38e58b;font-size:23px;font-weight:900}
 h1{text-align:center;font-size:25px;margin:22px 0 8px}
-.subtitle{
-  color:#9eb0c5;
-  text-align:center;
-  font-size:13px;
-  margin-bottom:28px;
-}
-label{
-  display:block;
-  font-size:13px;
-  margin:16px 0 7px;
-}
+.subtitle{color:#9eb0c5;text-align:center;font-size:13px;margin-bottom:28px}
+label{display:block;font-size:13px;margin:16px 0 7px}
 input{
-  width:100%;
-  padding:14px;
-  background:#07111f;
-  border:1px solid #263b50;
-  border-radius:9px;
-  color:white;
-  outline:none;
-  font-size:14px;
+  width:100%;padding:14px;background:#07111f;
+  border:1px solid #263b50;border-radius:9px;color:white;
+  outline:none;font-size:14px;
 }
 input:focus{border-color:#38e58b}
 button{
-  width:100%;
-  padding:15px;
-  margin-top:23px;
-  border:0;
-  border-radius:9px;
-  background:#38e58b;
-  color:#06140d;
-  font-weight:bold;
-  font-size:15px;
-  cursor:pointer;
+  width:100%;padding:15px;margin-top:23px;border:0;
+  border-radius:9px;background:#38e58b;color:#06140d;
+  font-weight:bold;font-size:15px;cursor:pointer;
 }
 button:disabled{opacity:.6}
 .message{
-  display:none;
-  padding:12px;
-  margin-top:16px;
-  border-radius:8px;
-  font-size:13px;
-  line-height:1.5;
+  display:none;padding:12px;margin-top:16px;border-radius:8px;
+  font-size:13px;line-height:1.5;
 }
 .error{display:block;background:#451f29;color:#ffb7c1}
 .success{display:block;background:#123c35;color:#8dffc1}
-.links{
-  text-align:center;
-  margin-top:22px;
-  color:#9eb0c5;
-  font-size:13px;
-  line-height:2.2;
-}
+.links{text-align:center;margin-top:22px;color:#9eb0c5;font-size:13px;line-height:2.2}
 a{color:#38e58b;text-decoration:none;font-weight:bold}
 </style>
 </head>
 <body>
-
 <div class="container">
   <div class="logo">⚽ SMART VIRTUALS</div>
-
   <h1>Welcome Back</h1>
   <p class="subtitle">Sign in to your Smart Virtuals account.</p>
 
@@ -119,7 +71,6 @@ a{color:#38e58b;text-decoration:none;font-weight:bold}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
-
 <script>
 const form=document.getElementById("loginForm");
 const button=document.getElementById("loginButton");
@@ -154,11 +105,16 @@ form.addEventListener("submit",async function(event){
 
     showMessage("Login successful. Opening your account...","success");
 
-    button.textContent="Login Successful";
+    const params=new URLSearchParams(window.location.search);
+    const packageSlug=params.get("package");
 
     setTimeout(function(){
-      window.location.href="dashboard.html";
-    },1000);
+      if(packageSlug && /^[a-z0-9-]+$/.test(packageSlug)){
+        window.location.href="payment.html?package="+encodeURIComponent(packageSlug);
+      }else{
+        window.location.href="dashboard.html";
+      }
+    },800);
 
   }catch(error){
     showMessage(error.message || "Unable to sign in.","error");
@@ -167,6 +123,5 @@ form.addEventListener("submit",async function(event){
   }
 });
 </script>
-
 </body>
 </html>
