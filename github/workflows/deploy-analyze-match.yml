@@ -1,0 +1,30 @@
+
+name: Deploy Smart Virtuals AI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/analyze-match/**"
+      - ".github/workflows/deploy-analyze-match.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy AI analysis function
+        run: supabase functions deploy analyze-match --project-ref "$PROJECT_ID"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
